@@ -1,12 +1,16 @@
 ﻿import express, { Request, Response, NextFunction } from 'express';
 
+// export function isV2Disabled(): boolean {
+//   return (
+//     process.env.NODE_ENV === 'production' ||
+//     process.env.VERCEL === '1' ||
+//     process.env.VERCEL_ENV === 'production' ||
+//     process.env.DISABLE_AI_V2 === 'true'
+//   );
+// }
+
 export function isV2Disabled(): boolean {
-  return (
-    process.env.NODE_ENV === 'production' ||
-    process.env.VERCEL === '1' ||
-    process.env.VERCEL_ENV === 'production' ||
-    process.env.DISABLE_AI_V2 === 'true'
-  );
+  return process.env.DISABLE_AI_V2 === 'true';
 }
 
 export function blockV2InPublicEnv(_req: Request, res: Response, next: NextFunction): void {
