@@ -9,8 +9,8 @@ function countCodePoints(text: string): number {
   return Array.from(text).length;
 }
 
-function parsePositiveIntId(rawId: string | undefined): number | null {
-  if (!rawId || !/^[1-9]\d*$/.test(rawId)) {
+function parsePositiveIntId(rawId: string | string[] | undefined): number | null {
+  if (typeof rawId !== 'string' || !/^[1-9]\d*$/.test(rawId)) {
     return null;
   }
   const num = Number(rawId);
