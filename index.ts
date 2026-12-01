@@ -1,6 +1,8 @@
-import express, { Request, Response } from 'express';
+import 'dotenv/config'; // .envファイルから環境変数（AI_API_KEY等）を読み込む
+import express, { Request, Response, NextFunction } from 'express';
 import path from 'path';
 import { pool } from './db';
+import aiRouter from './src/apps/ai/aiRouter';
 
 const app = express(); // Expressアプリケーションを作成
 const port: number = 3000; // ローカルで使用するポート番号
@@ -9,8 +11,9 @@ const port: number = 3000; // ローカルで使用するポート番号
 // ------------------------------
 // Expressの基本設定
 // ------------------------------
+app.use(express.json()); // JSON形式のリクエストボディ（POST /ai/ask 等）を受け取れるようにする
 app.use(express.urlencoded({ extended: true })); // フォームから送信されたデータを受け取れるようにする
-app.use(express.static(path.join(process.cwd(), 'public'))); // CSSや画像などの静的ファイルを公開する
+app.use(express.static(path.join(process.cwd(), 'public'))); // CSSやJSなどの静的ファイルを公開する
 app.set('view engine', 'ejs'); // テンプレートエンジンにEJSを設定
 app.set('views', path.join(process.cwd(), 'views')); // EJSファイルを保存するフォルダーを指定
 
@@ -37,6 +40,24 @@ app.get('/api/db-check', async (_req, res) => {
     console.error('DB接続確認に失敗しました', error);
     res.status(503).json({ status: 'error', database: 'unavailable' });
   }
+});
+
+// AI質問機能ルーティング（GET /ai, POST /ai/ask）
+app.use('/ai', aiRouter);
+
+
+// ------------------------------
+// エラーハンドリング（未捕捉例外でサーバーが落ちないようにする）
+// ------------------------------
+app.use((err: Error, _req: Request, res: Response, _next: NextFunction): void => {
+  console.error('サーバー内部エラー:', err);
+  res.status(500).json({
+    success: false,
+    error: {
+      code: 'INTERNAL_SERVER_ERROR',
+      message: 'サーバー内部で予期せぬエラーが発生しました。',
+    },
+  });
 });
 
 
